@@ -1,0 +1,40 @@
+.flex-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.flex-space-between {
+  justify-content: space-between;
+}
+
+.width-container {
+  width: 100%;
+  max-width: 49rem;
+  padding: 0 1rem;
+}
+
+.container {
+  padding: 0 1rem;
+  width: 100%;
+  max-width: 49rem;
+}
+
+.loader {
+  border: 3px solid white;
+  border-top: 3px solid black;
+  border-radius: 50%;
+  width: 0.9rem;
+  height: 0.9rem;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
+}

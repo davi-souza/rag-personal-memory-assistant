@@ -1,0 +1,51 @@
+.memories-container {
+  padding-top: 1rem;
+  padding-bottom: 8rem;
+}
+
+.memories-container>* {
+  margin-bottom: 1rem;
+}
+
+.memories-container>*:last-child {
+  margin-bottom: 0;
+}
+
+.memory-card {
+  display: flex;
+  background-color: var(--card-background-color);
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-end;
+  padding: 1rem 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: 0.5rem;
+}
+
+.memory-body {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: flex-start;
+  width: 100%;
+  margin-bottom: 0.5rem;
+}
+
+.memory-text {
+  flex: 1;
+  font-size: 16px;
+}
+
+.memory-body>button {
+  margin-left: 1rem;
+  background-color: transparent;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.memory-date {
+  font-size: 12px;
+  margin-top: 0.4rem;
+}
