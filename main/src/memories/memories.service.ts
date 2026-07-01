@@ -7,6 +7,8 @@ import { Repository } from 'typeorm';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { LlmService } from 'src/llm/llm.service';
 
+type MemoryPreview = Pick<Memory, 'id' | 'rawText' | 'createdAt'>;
+
 @Injectable()
 export class MemoriesService {
   private readonly logger = new Logger(MemoriesService.name);
@@ -19,50 +21,46 @@ export class MemoriesService {
   ) { }
 
   async talk(createMemoryDto: CreateMemoryDto) {
-    const userPrompt = createMemoryDto.rawText.trim();
+    const userPrompt = this.normalizeRawText(createMemoryDto.rawText);
     const intent = await this.llmService.classifyIntent(userPrompt);
-    let data = intent === 'search'
-      ? await this.search(userPrompt)
-      : await this.create(createMemoryDto);
-    if (data instanceof Memory) {
-      data = {
-        id: data.id,
-        rawText: data.rawText,
-        createdAt: data.createdAt,
-      } as any;
+
+    if (intent === 'search') {
+      return { intent, data: await this.search(userPrompt) };
     }
-    return { intent, data };
+
+    const memory = await this.create(createMemoryDto);
+    return { intent, data: this.toMemoryPreview(memory) };
   }
 
   async create(createMemoryDto: CreateMemoryDto): Promise<Memory> {
-    createMemoryDto.rawText = createMemoryDto.rawText.trim();
-    const memory = this.memoriesRepository.create(createMemoryDto);
+    const memory = this.memoriesRepository.create({
+      ...createMemoryDto,
+      rawText: this.normalizeRawText(createMemoryDto.rawText),
+    });
     const savedMemory = await this.memoriesRepository.save(memory);
     this.eventEmitter.emit('memory.created', savedMemory);
     return savedMemory;
   }
 
   async findAll() {
-    const memories = await this.memoriesRepository.find({
+    return this.memoriesRepository.find({
       select: ['id', 'rawText', 'createdAt'],
       order: {
         createdAt: 'DESC',
       },
     });
-    return memories;
   }
 
   async update(id: string, updateMemoryDto: UpdateMemoryDto) {
-    const memory = await this.memoriesRepository.update(id, updateMemoryDto);
-    return memory;
+    return this.memoriesRepository.update(id, updateMemoryDto);
   }
 
   async remove(id: string) {
-    return await this.memoriesRepository.delete(id);
+    return this.memoriesRepository.delete(id);
   }
 
   async findSimilar(queryEmbedding: number[], limit: number = 5): Promise<Memory[]> {
-    const embeddingString = `[${queryEmbedding.join(',')}]`;
+    const embeddingString = this.formatEmbedding(queryEmbedding);
     const results = await this.memoriesRepository
       .createQueryBuilder('memory')
       .select('memory.id', 'id')
@@ -78,8 +76,25 @@ export class MemoriesService {
   }
 
   async search(search: string): Promise<string> {
-    const searchEmbeddings = await this.llmService.generateEmbeddings(search.trim());
-    const memories = await this.findSimilar(searchEmbeddings, 5);
-    return this.llmService.answerWithContext(search.trim(), memories);
+    const normalizedSearch = this.normalizeRawText(search);
+    const searchEmbeddings = await this.llmService.generateEmbeddings(normalizedSearch);
+    const memories = await this.findSimilar(searchEmbeddings);
+    return this.llmService.answerWithContext(normalizedSearch, memories);
+  }
+
+  private normalizeRawText(rawText: string): string {
+    return rawText.trim();
+  }
+
+  private toMemoryPreview(memory: Memory): MemoryPreview {
+    return {
+      id: memory.id,
+      rawText: memory.rawText,
+      createdAt: memory.createdAt,
+    };
+  }
+
+  private formatEmbedding(queryEmbedding: number[]): string {
+    return `[${queryEmbedding.join(',')}]`;
   }
 }

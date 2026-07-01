@@ -1,15 +1,15 @@
 import { useContext, useEffect, useState, useCallback } from 'react';
-import { AppContext } from '../../AppContext';
+import { AppContext, MemorySummary } from '../../AppContext';
 import { fetchMemories, deleteMemory } from '../api';
 import './MemoriesList.css';
 
-const MemoryCard = ({ id, rawText, createdAt }) => {
+const MemoryCard = ({ id, rawText, createdAt }: MemorySummary) => {
   const [deleteLoading, setDeleteLoading] = useState(false);
   const { removeMemory } = useContext(AppContext);
 
   const onDeleteMemory = useCallback(async () => {
     try {
-      if (!confirm('Delete memory?')) {
+      if (!window.confirm('Delete memory?')) {
         return;
       }
 
@@ -23,7 +23,7 @@ const MemoryCard = ({ id, rawText, createdAt }) => {
     } finally {
       setDeleteLoading(false);
     }
-  }, [id, setDeleteLoading]);
+  }, [id, removeMemory]);
 
   return (
     <div className="memory-card">
@@ -56,23 +56,23 @@ export const MemoriesList = () => {
   useEffect(() => {
     const loadMemories = async () => {
       try {
-        setLoading('memories');
-        const memories = await fetchMemories();
-        setMemories(memories);
+        setLoading('memories', true);
+        const fetchedMemories = await fetchMemories();
+        setMemories(fetchedMemories);
       } catch (error) {
         console.error('>> error loading memories', error);
       } finally {
-        setLoading('memories');
+        setLoading('memories', false);
       }
-    }
+    };
 
-    loadMemories();
+    void loadMemories();
   }, [setLoading, setMemories]);
 
   return (
     <div className="flex-container">
       <div className="width-container memories-container">
-        {memories.map((memory: any) => <MemoryCard key={memory.id} {...memory} />)}
+        {memories.map((memory) => <MemoryCard key={memory.id} {...memory} />)}
       </div>
     </div>
   );

@@ -11,10 +11,10 @@ export const App = () => {
   return (
     <AppContext value={appHooks}>
       <Header />
-      <main>
+      <main className="app-main">
         <MemoriesList />
         <Chat />
       </main>
     </AppContext>
   );
-}
+};

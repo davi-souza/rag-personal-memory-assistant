@@ -1,48 +1,47 @@
-import { useState, useCallback } from 'react';
+import { useCallback, useState } from 'react';
+import { AppContextValue, AppState, LoadingKey, MemorySummary } from './AppContext';
 
-export const useAppHooks = () => {
-  const [appState, setAppState] = useState({
-    loading: {
-      memories: true,
-      talk: false,
-    },
-    memories: [],
-  });
+const initialAppState: AppState = {
+  loading: {
+    memories: true,
+    talk: false,
+  },
+  memories: [],
+};
 
-  const setLoading = useCallback((loading: string) => {
-    if (loading !== 'memories' && loading !== 'talk') {
-      return;
-    }
+export const useAppHooks = (): AppContextValue => {
+  const [appState, setAppState] = useState<AppState>(initialAppState);
 
-    setAppState((prev: any) => ({
-      ...prev,
+  const setLoading = useCallback((loading: LoadingKey, isLoading: boolean) => {
+    setAppState((previousState) => ({
+      ...previousState,
       loading: {
-        ...prev.loading,
-        [loading]: !prev.loading[loading],
+        ...previousState.loading,
+        [loading]: isLoading,
       },
     }));
-  }, [setAppState]);
+  }, []);
 
-  const setMemories = useCallback((memories: string[]) => {
-    setAppState((prev: any) => ({
-      ...prev,
+  const setMemories = useCallback((memories: MemorySummary[]) => {
+    setAppState((previousState) => ({
+      ...previousState,
       memories,
     }));
-  }, [setAppState]);
+  }, []);
 
-  const addMemory = useCallback((memory: any) => {
-    setAppState((prev: any) => ({
-      ...prev,
-      memories: [memory, ...prev.memories],
+  const addMemory = useCallback((memory: MemorySummary) => {
+    setAppState((previousState) => ({
+      ...previousState,
+      memories: [memory, ...previousState.memories],
     }));
-  }, [setAppState]);
+  }, []);
 
   const removeMemory = useCallback((memoryId: string) => {
-    setAppState((prev: any) => ({
-      ...prev,
-      memories: prev.memories.filter((memory: any) => memory.id !== memoryId),
+    setAppState((previousState) => ({
+      ...previousState,
+      memories: previousState.memories.filter((memory) => memory.id !== memoryId),
     }));
-  }, [setAppState]);
+  }, []);
 
   return {
     ...appState,
@@ -51,4 +50,4 @@ export const useAppHooks = () => {
     addMemory,
     removeMemory,
   };
-}
+};

@@ -3,3 +3,9 @@
   padding: 0.5rem 0;
   border-bottom: 1px solid var(--border-color);
 }
+
+.header-container h1 {
+  font-size: 1.25rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}

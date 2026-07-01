@@ -12,13 +12,15 @@
 .chat-response {
   margin-top: 1rem;
   margin-bottom: 0.5rem;
+  width: min(100%, 49rem);
+  padding: 0 1rem;
 }
 
 .chat-container {
   margin: 1rem 0;
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  gap: 1rem;
 }
 
 .chat-container input {
@@ -33,10 +35,12 @@
 
 .chat-container button {
   padding: 0.4rem 0.75rem;
-  margin-left: 1rem;
   background-color: transparent;
   color: inherit;
   border: none;
   width: 56px;
   text-align: end;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }

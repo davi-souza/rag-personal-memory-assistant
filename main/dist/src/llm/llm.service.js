@@ -17,11 +17,60 @@ let LlmService = LlmService_1 = class LlmService {
     httpService;
     logger = new common_1.Logger(LlmService_1.name);
     host = 'http://ollama:11434/api';
+    model = 'llama3.2:3b';
     constructor(httpService) {
         this.httpService = httpService;
     }
     async classifyIntent(userPrompt) {
-        const prompt = `You are a routing utility for a personal memory assistant. Your job is to classify the user's intent into one of two actions based on their input text.
+        const prompt = this.buildIntentClassificationPrompt(userPrompt);
+        try {
+            const response = await this.postGenerate(prompt);
+            const result = JSON.parse(response.response);
+            return result.type ?? null;
+        }
+        catch (error) {
+            this.logger.error(`Error classifying intent: ${error}`);
+            return null;
+        }
+    }
+    async generateEmbeddings(prompt) {
+        this.logger.log(`Generating embeddings for: ${prompt}`);
+        const response = await this.httpService.axiosRef.post(`${this.host}/embeddings`, this.buildEmbeddingPayload(prompt));
+        this.logger.log(`Embeddings generated successfully`);
+        return response.data.embedding;
+    }
+    async generateMetadata(rawText) {
+        const prompt = this.buildMetadataPrompt(rawText);
+        const payload = {
+            model: this.model,
+            prompt,
+            format: 'json',
+            stream: false,
+        };
+        this.logger.log(`Generating metadata for: ${rawText}`);
+        const response = await this.httpService.axiosRef.post(`${this.host}/generate`, payload);
+        this.logger.log(`Metadata generated successfully`);
+        const jsonString = response.data.response.trim();
+        return JSON.parse(jsonString);
+    }
+    async answerWithContext(userQuestion, memories) {
+        const prompt = this.buildAnswerPrompt(userQuestion, memories);
+        const response = await this.postGenerate(prompt);
+        return response.response;
+    }
+    async postGenerate(prompt) {
+        const response = await this.httpService.axiosRef.post(`${this.host}/generate`, {
+            model: this.model,
+            prompt,
+            stream: false,
+        });
+        return response.data;
+    }
+    buildEmbeddingPayload(prompt) {
+        return { model: 'nomic-embed-text', prompt };
+    }
+    buildIntentClassificationPrompt(userPrompt) {
+        return `You are a routing utility for a personal memory assistant. Your job is to classify the user's intent into one of two actions based on their input text.
 
 Analyze the input and return a single, valid JSON object with the key "type".
 
@@ -34,29 +83,9 @@ You MUST respond with a valid JSON object and nothing else. Do not include markd
 
 User input text:
 "${userPrompt}"`;
-        try {
-            const response = await this.httpService.axiosRef.post(this.host + '/generate', {
-                model: 'llama3.2:3b',
-                prompt: prompt,
-                stream: false,
-            });
-            const result = JSON.parse(response.data.response);
-            return result.type;
-        }
-        catch (error) {
-            this.logger.error(`Error classifying intent: ${error}`);
-            return null;
-        }
     }
-    async generateEmbeddings(prompt) {
-        const payload = { model: 'nomic-embed-text', prompt };
-        this.logger.log(`Generating embeddings for: ${prompt}`);
-        const response = await this.httpService.axiosRef.post(this.host + '/embeddings', payload);
-        this.logger.log(`Embeddings generated successfully`);
-        return response.data.embedding;
-    }
-    async generateMetadata(rawText) {
-        const prompt = `You are an advanced text analysis utility. Your task is to extract structured metadata from the provided text.
+    buildMetadataPrompt(rawText) {
+        return `You are an advanced text analysis utility. Your task is to extract structured metadata from the provided text.
 You MUST respond with a single, valid JSON object and nothing else. Do not include any conversational text, explanations, or markdown code blocks.
 
 Current Reference Date (Today): ${new Date()}
@@ -74,21 +103,10 @@ The JSON object must strictly contain the following keys:
 
 Text to analyze:
 "${rawText}"`;
-        const payload = {
-            model: 'llama3.2:3b',
-            prompt: prompt,
-            format: 'json',
-            stream: false,
-        };
-        this.logger.log(`Generating metadata for: ${rawText}`);
-        const response = await this.httpService.axiosRef.post(this.host + '/generate', payload);
-        this.logger.log(`Metadata generated successfully`);
-        const jsonString = response.data.response.trim();
-        return JSON.parse(jsonString);
     }
-    async answerWithContext(userQuestion, memories) {
-        const context = memories.map(m => `- ${m.rawText}`).join('\n');
-        const prompt = `You are the user's personal memory engine. Answer the user's question safely, directly, and truthfully using ONLY the provided text snippets below.
+    buildAnswerPrompt(userQuestion, memories) {
+        const context = memories.map((memory) => `- ${memory.rawText}`).join('\n');
+        return `You are the user's personal memory engine. Answer the user's question safely, directly, and truthfully using ONLY the provided text snippets below.
 
 Strict Guidelines:
 - Be extremely direct and concise. Do NOT use introductory phrases like "According to your notes", "Based on your memories", "Your text states", or "I found that". 
@@ -106,12 +124,6 @@ USER QUESTION:
 ${userQuestion.trim()}
 
 YOUR ANSWER:`;
-        const response = await this.httpService.axiosRef.post(this.host + '/generate', {
-            model: 'llama3.2:3b',
-            prompt: prompt,
-            stream: false,
-        });
-        return response.data.response;
     }
 };
 exports.LlmService = LlmService;

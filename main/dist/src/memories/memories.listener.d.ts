@@ -7,4 +7,5 @@ export declare class MemoriesListener {
     private readonly logger;
     constructor(memoriesService: MemoriesService, llmService: LlmService);
     handleMemoryCreated(memory: Memory): Promise<void>;
+    private getSettledValue;
 }

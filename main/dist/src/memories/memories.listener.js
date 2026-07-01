@@ -28,14 +28,16 @@ let MemoriesListener = MemoriesListener_1 = class MemoriesListener {
         this.logger.log(`Processing memory ${memory.id}...`);
         await this.memoriesService.update(memory.id, { llmStatus: 'processing' });
         this.logger.log(`Generating embeddings and metadata for memory ${memory.id}...`);
-        const rawText = memory.rawText;
-        const responses = await Promise.allSettled([
-            this.llmService.generateEmbeddings(rawText),
-            this.llmService.generateMetadata(rawText),
+        const [embeddingResult, metadataResult] = await Promise.allSettled([
+            this.llmService.generateEmbeddings(memory.rawText),
+            this.llmService.generateMetadata(memory.rawText),
         ]);
-        const embedding = responses[0].status === 'fulfilled' ? responses[0].value : null;
-        const metadata = responses[1].status === 'fulfilled' ? responses[1].value : null;
+        const embedding = this.getSettledValue(embeddingResult);
+        const metadata = this.getSettledValue(metadataResult);
         await this.memoriesService.update(memory.id, { llmStatus: 'done', embedding, metadata });
+    }
+    getSettledValue(result) {
+        return result.status === 'fulfilled' ? result.value : null;
     }
 };
 exports.MemoriesListener = MemoriesListener;
@@ -47,6 +49,7 @@ __decorate([
 ], MemoriesListener.prototype, "handleMemoryCreated", null);
 exports.MemoriesListener = MemoriesListener = MemoriesListener_1 = __decorate([
     (0, common_1.Injectable)(),
-    __metadata("design:paramtypes", [memories_service_1.MemoriesService, llm_service_1.LlmService])
+    __metadata("design:paramtypes", [memories_service_1.MemoriesService,
+        llm_service_1.LlmService])
 ], MemoriesListener);
 //# sourceMappingURL=memories.listener.js.map
