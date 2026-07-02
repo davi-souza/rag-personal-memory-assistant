@@ -4,7 +4,7 @@ exports.createTypeOrmOptions = void 0;
 const createTypeOrmOptions = (configService) => ({
     type: 'postgres',
     host: configService.get('DATABASE_HOST'),
-    port: Number(configService.get('DATABASE_PORT')),
+    port: configService.getOrThrow('DATABASE_PORT'),
     database: configService.get('DATABASE_NAME'),
     username: configService.get('DATABASE_USER'),
     password: configService.get('DATABASE_PASSWORD'),

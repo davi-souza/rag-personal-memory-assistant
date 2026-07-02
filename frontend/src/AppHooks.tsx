@@ -1,13 +1,5 @@
 import { useCallback, useState } from 'react';
-import { AppContextValue, AppState, LoadingKey, MemorySummary } from './AppContext';
-
-const initialAppState: AppState = {
-  loading: {
-    memories: true,
-    talk: false,
-  },
-  memories: [],
-};
+import { AppContextValue, AppState, LoadingKey, MemorySummary, initialAppState } from './AppContext';
 
 export const useAppHooks = (): AppContextValue => {
   const [appState, setAppState] = useState<AppState>(initialAppState);

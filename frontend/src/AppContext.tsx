@@ -20,14 +20,18 @@ export type AppContextValue = AppState & {
   removeMemory: (memoryId: string) => void;
 };
 
-const noop = () => undefined;
-
-export const AppContext = createContext<AppContextValue>({
+export const initialAppState: AppState = {
   loading: {
     memories: true,
     talk: false,
   },
   memories: [],
+};
+
+const noop = () => undefined;
+
+export const AppContext = createContext<AppContextValue>({
+  ...initialAppState,
   setLoading: noop,
   setMemories: noop,
   addMemory: noop,
