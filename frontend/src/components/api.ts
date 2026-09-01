@@ -20,9 +20,16 @@ const runtimeImportMeta = import.meta as ImportMeta & {
 
 const baseUrl = runtimeImportMeta.env?.VITE_API_BASE_URL ?? 'http://0.0.0.0:3000/memories';
 
+const parseResponse = async <T>(response: Response): Promise<T> => {
+  if (!response.ok) {
+    throw new Error(`Request failed with status ${response.status}`);
+  }
+  return response.json() as Promise<T>;
+};
+
 export const fetchMemories = async (): Promise<MemorySummary[]> => {
   const response = await fetch(`${baseUrl}`);
-  return await response.json();
+  return parseResponse<MemorySummary[]>(response);
 };
 
 export const talk = async (message: string): Promise<TalkResponse> => {
@@ -33,7 +40,7 @@ export const talk = async (message: string): Promise<TalkResponse> => {
     },
     body: JSON.stringify({ rawText: message }),
   });
-  return await response.json();
+  return parseResponse<TalkResponse>(response);
 };
 
 export const deleteMemory = async (memoryId: string): Promise<boolean> => {
