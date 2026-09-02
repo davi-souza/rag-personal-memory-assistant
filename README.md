@@ -148,7 +148,7 @@ Returns the list of stored memories.
 
 Deletes a memory.
 
-## Notes
+## Notes!
 
 - The backend enables CORS for the frontend running at `http://localhost:5173`.
 - The application uses a local Ollama instance, so no external LLM API key is required.
