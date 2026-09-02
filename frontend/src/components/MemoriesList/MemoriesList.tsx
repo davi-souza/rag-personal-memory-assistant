@@ -26,32 +26,38 @@ const MemoryCard = ({ id, rawText, createdAt }: MemorySummary) => {
   }, [id, removeMemory]);
 
   return (
-    <div className="memory-card">
+    <article className="memory-card">
       <div className="memory-body">
-        <div className="memory-text">
+        <p className="memory-text">
           {rawText}
-        </div>
+        </p>
         <button
+          type="button"
           className="memory-delete"
           disabled={deleteLoading}
           onClick={() => onDeleteMemory()}
+          aria-label="Delete memory"
         >
           {
             deleteLoading
               ? <div className="loader"></div>
-              : <>&times;</>
+              : (
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5" />
+                </svg>
+              )
           }
         </button>
       </div>
-      <div className="memory-date">
+      <time className="memory-date" dateTime={createdAt}>
         {new Date(createdAt).toLocaleString()}
-      </div>
-    </div>
+      </time>
+    </article>
   );
 };
 
 export const MemoriesList = () => {
-  const { memories, setLoading, setMemories } = useContext(AppContext);
+  const { loading, memories, setLoading, setMemories } = useContext(AppContext);
 
   useEffect(() => {
     const loadMemories = async () => {
@@ -70,10 +76,30 @@ export const MemoriesList = () => {
   }, [setLoading, setMemories]);
 
   return (
-    <div className="flex-container">
-      <div className="width-container memories-container">
+    <section aria-labelledby="memories-title">
+      <div className="memories-heading">
+        <div>
+          <span className="section-label">Library</span>
+          <h3 id="memories-title">Recent memories</h3>
+        </div>
+        {!loading.memories && <span className="memory-count">{memories.length} saved</span>}
+      </div>
+      <div className="memories-container" aria-live="polite">
+        {loading.memories && (
+          <div className="memory-state">
+            <div className="loader" />
+            Loading your memories…
+          </div>
+        )}
+        {!loading.memories && memories.length === 0 && (
+          <div className="memory-state memory-empty">
+            <span aria-hidden="true">✦</span>
+            <strong>Your library is ready.</strong>
+            <p>Add your first memory using the composer below.</p>
+          </div>
+        )}
         {memories.map((memory) => <MemoryCard key={memory.id} {...memory} />)}
       </div>
-    </div>
+    </section>
   );
 };

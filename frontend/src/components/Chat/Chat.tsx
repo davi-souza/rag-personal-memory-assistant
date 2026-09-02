@@ -65,25 +65,42 @@ export const Chat = () => {
   };
 
   return (
-    <div className="fixed-chat-container flex-container">
+    <aside className="fixed-chat-container" aria-label="Memory assistant">
       {talkResponse !== null && (
-        <div className="chat-response">
-          {talkResponse}
+        <div className="chat-response width-container">
+          <div className="response-badge" aria-hidden="true">R</div>
+          <p>{talkResponse}</p>
         </div>
       )}
       <form
         onSubmit={handleSendMessage}
         className="width-container chat-container"
       >
-        <input type="text" name="message" placeholder="Enter or search a memory..." />
-        <button type="submit" disabled={loading.talk}>
+        <div className="composer">
+          <span className="composer-spark" aria-hidden="true">✦</span>
+          <label className="visually-hidden" htmlFor="memory-message">Add or search a memory</label>
+          <input
+            id="memory-message"
+            type="text"
+            name="message"
+            placeholder="Tell me something to remember…"
+            autoComplete="off"
+          />
+          <button type="submit" disabled={loading.talk} aria-label="Send message">
           {
             loading.talk
               ? <div className="loader"></div>
-              : 'Send'
+              : (
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m5 12 14-7-4 14-3-6-7-1Z" />
+                  <path d="m12 13 7-8" />
+                </svg>
+              )
           }
-        </button>
+          </button>
+        </div>
+        <p className="composer-hint">Press Enter to save or ask</p>
       </form>
-    </div>
+    </aside>
   );
 };
